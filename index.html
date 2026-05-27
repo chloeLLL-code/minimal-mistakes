@@ -2,3 +2,74 @@
 layout: home
 author_profile: true
 ---
+
+<section style="max-width:720px;margin:1rem auto;padding:1.2rem;border:1px solid #ddd;border-radius:10px;background:#fafafa;">
+  <h2>二元一次方程式求解器</h2>
+  <p>請輸入兩條方程式係數：</p>
+  <p style="margin:0.5rem 0;">a₁x + b₁y = c₁</p>
+  <p style="margin:0.5rem 0 1rem;">a₂x + b₂y = c₂</p>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(90px,1fr));gap:0.6rem;">
+    <input id="a1" type="number" step="any" placeholder="a₁">
+    <input id="b1" type="number" step="any" placeholder="b₁">
+    <input id="c1" type="number" step="any" placeholder="c₁">
+    <input id="a2" type="number" step="any" placeholder="a₂">
+    <input id="b2" type="number" step="any" placeholder="b₂">
+    <input id="c2" type="number" step="any" placeholder="c₂">
+  </div>
+
+  <button id="solveBtn" style="margin-top:1rem;padding:0.5rem 1rem;cursor:pointer;">計算</button>
+  <button id="clearBtn" style="margin-top:1rem;padding:0.5rem 1rem;cursor:pointer;">清除</button>
+
+  <pre id="result" style="margin-top:1rem;padding:0.8rem;background:#fff;border:1px solid #ddd;border-radius:8px;white-space:pre-wrap;">請輸入數值後按「計算」。</pre>
+</section>
+
+<script>
+  const ids = ["a1", "b1", "c1", "a2", "b2", "c2"];
+  const resultEl = document.getElementById("result");
+
+  function getValues() {
+    const values = ids.map((id) => Number(document.getElementById(id).value));
+    if (values.some((v) => Number.isNaN(v))) {
+      throw new Error("請把六個係數都填好（可輸入小數）。");
+    }
+    return values;
+  }
+
+  function formatNumber(n) {
+    if (Math.abs(n) < 1e-12) return "0";
+    return Number(n.toFixed(10)).toString();
+  }
+
+  document.getElementById("solveBtn").addEventListener("click", () => {
+    try {
+      const [a1, b1, c1, a2, b2, c2] = getValues();
+      const det = a1 * b2 - a2 * b1;
+
+      if (Math.abs(det) < 1e-12) {
+        const detX = c1 * b2 - c2 * b1;
+        const detY = a1 * c2 - a2 * c1;
+
+        if (Math.abs(detX) < 1e-12 && Math.abs(detY) < 1e-12) {
+          resultEl.textContent = "結果：無限多組解（兩式為同一直線）。";
+        } else {
+          resultEl.textContent = "結果：無解（兩式平行且不重合）。";
+        }
+        return;
+      }
+
+      const x = (c1 * b2 - c2 * b1) / det;
+      const y = (a1 * c2 - a2 * c1) / det;
+      resultEl.textContent = `結果：\nx = ${formatNumber(x)}\ny = ${formatNumber(y)}`;
+    } catch (error) {
+      resultEl.textContent = error.message;
+    }
+  });
+
+  document.getElementById("clearBtn").addEventListener("click", () => {
+    ids.forEach((id) => {
+      document.getElementById(id).value = "";
+    });
+    resultEl.textContent = "請輸入數值後按「計算」。";
+  });
+</script>
